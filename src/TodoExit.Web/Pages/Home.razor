@@ -217,7 +217,8 @@
                         }
                     </tbody>
                 </table>
-                var perTask = group.Where(l => !l.Aggregated).ToList();
+                // Due-time items last: with a wrong time zone there is one per task, and they must not fill the limit first.
+                var perTask = group.Where(l => !l.Aggregated).OrderBy(l => l.Kind == LossKinds.DueTimeNotMidnight).ToList();
                 @if (perTask.Count > 0)
                 {
                     <details>
@@ -550,6 +551,7 @@
         LossKinds.RecurrenceApproximated => "Repeat rules approximated",
         LossKinds.SharedListMembersNotCarried => "Shared lists (members not carried)",
         LossKinds.StartDateNotCarried => "Start dates not carried",
+        LossKinds.DueTimeNotMidnight => "Due dates to check (due time is not midnight)",
         LossKinds.StepOverflow => "Steps cut because of the 300-task limit",
         LossKinds.ListSplit => "Files of split lists (import each into its own Todoist project)",
         _ => kind,

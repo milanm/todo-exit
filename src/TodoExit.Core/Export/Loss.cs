@@ -75,6 +75,9 @@ public static class LossKinds
     public const string StartDateNotCarried = "start-date-not-carried";
     public const string StepOverflow = "step-overflow";
 
+    /// <summary>Todoist outputs: the due time is not midnight in the chosen time zone, so the due date can be a day off.</summary>
+    public const string DueTimeNotMidnight = "due-time-not-midnight";
+
     /// <summary>Informational: the list had more than 300 task rows and was split into several CSV files.</summary>
     public const string ListSplit = "list-split";
 
@@ -127,6 +130,7 @@ public static class LossCatalog
         LossKinds.SharedListMembersNotCarried => "Sharing and members are not carried; share the Todoist project again.",
         LossKinds.StartDateNotCarried => "Todoist has no start date, so start dates are not carried.",
         LossKinds.StepOverflow => "A task had more steps than one Todoist import allows; the extra steps were not written.",
+        LossKinds.DueTimeNotMidnight => "The due time is not midnight in the chosen time zone, so the due date can be a day off in Todoist. This usually means the task was made in another time zone. Check these tasks.",
         LossKinds.ListSplit => "This list has more than 300 tasks to import. Import each part into its own Todoist project.",
         LossKinds.TodoistError => "Todoist refused to create or complete this item; the error is shown with it.",
         LossKinds.ParentNotCreated => "Not created because its project or parent task could not be created.",

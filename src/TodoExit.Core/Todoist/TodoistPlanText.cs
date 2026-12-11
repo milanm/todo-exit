@@ -50,6 +50,8 @@ public static class TodoistPlanText
             $"{Count(n, "list is", "lists are")} shared in To Do. Members and sharing are not carried; share the Todoist project again.",
         LossKinds.StartDateNotCarried =>
             $"{Count(n, "start date is", "start dates are")} not carried. Todoist has no start date.",
+        LossKinds.DueTimeNotMidnight =>
+            $"{Count(n, "due date", "due dates")} can be a day off in Todoist: {(n == 1 ? "its" : "their")} due time is not midnight in the chosen time zone. Check {(n == 1 ? "this task" : "these tasks")} in Todoist.",
         LossKinds.StepOverflow =>
             $"{Count(n, "task has", "tasks have")} more steps than one Todoist project allows. The extra steps are not transferred.",
         LossKinds.ListSplit =>

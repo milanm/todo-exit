@@ -38,7 +38,13 @@ public sealed record TodoItem
 
     public Importance Importance { get; init; } = Importance.Normal;
 
-    public DateOnly? DueDate { get; init; }
+    /// <summary>
+    /// Due date and time of day in the target time zone. To Do stores midnight in the zone the task was made in,
+    /// so another time of day means the target zone is a different one.
+    /// </summary>
+    public DateTime? DueAt { get; init; }
+
+    public DateOnly? DueDate => DueAt is { } due ? DateOnly.FromDateTime(due) : null;
 
     public DateOnly? StartDate { get; init; }
 
