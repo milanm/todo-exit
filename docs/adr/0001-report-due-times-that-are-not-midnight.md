@@ -17,6 +17,8 @@ When the chosen zone is not the one the task was made in, the date can be the da
 3. The entry is written by `TodoistMapping.Map`, the code shared by the Todoist CSV export and the Todoist transfer. It therefore appears in `report.md` and `report.json` under `todoist`, and in the transfer plan and `todoist-transfer-report.*` under `todoist-api`.
 4. The entry is per task. It is never folded into a count per list, because the user has to find the tasks.
 5. The date that is written does not change. todo-exit reports; it does not guess another zone.
+6. "Not midnight" is decided to the minute, the precision the message prints.
+7. In the readable reports (`report.md`, the transfer report, the web page) these entries are listed after the entries of all other kinds and have their own limit of 200. With a wrong zone there is one per task, and they must not push reminders to re-add or Todoist errors out of the list. `report.json` keeps every entry in the order it was found.
 
 ## Alternatives considered
 
@@ -31,9 +33,11 @@ When the chosen zone is not the one the task was made in, the date can be the da
 
 ## Consequences
 
-- With a wrong zone, every written task that has a due date gets an entry. `report.md` lists at most 200 per section; `report.json` has all of them. That volume is the signal to export again with the right zone.
+- With a wrong zone, every written task that has a due date gets an entry. `report.md` lists at most 200 of them per format, after the other kinds; `report.json` has all of them. That volume is the signal to export again with the right zone.
 - A task is listed whenever its due time is not midnight, also when its date happens to be right, for example read in a zone a few hours ahead. The message says "can be".
-- The bundled sample data was written for Central European time. Opened in a browser in another zone, it shows these entries.
+- Two zones exactly 24 hours apart, such as Apia and Pago Pago, both read midnight. A date that is a day off between them is not reported.
+- The bundled sample data was written for Central European time. Opened in a browser in another zone, it shows an entry for each of its 12 due dates. In Central European time it still shows one, for "Change smoke alarm batteries", stored as 01:00 on the day summer time ends. The sample was left as it is.
+- In a zone where a day has no local midnight because summer time starts at 00:00 (Santiago, Cairo, Havana, Beirut), tasks due on that day are probably listed in the right zone too. What To Do stores for such a day is not verified.
 - `report.json` gets no new property, only a new value of `kind`. A reader that switches on known kinds sees an unknown one.
 - The command-line summary lines at the end of a run do not mention the new kind.
 - Whether To Do always stores midnight of the due date's own UTC offset, across daylight saving changes, is not verified on real data. If it does not, some tasks are listed in the right zone too.

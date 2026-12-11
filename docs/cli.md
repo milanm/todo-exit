@@ -43,7 +43,7 @@ todo-exit export    [--token <t> | --token-file <path> | --from-archive <file>] 
 
 - `--from-archive` reads an `archive.json` written earlier, so you can export again later without signing in.
 - `--formats` defaults to all four. `report.md` and `report.json` are always written.
-- `--timezone` sets the zone used for due dates and reminders. It defaults to your computer's zone. Use the zone you used To Do in, otherwise due dates can shift by a day. The report lists every task whose due time is not midnight in the chosen zone (`due-time-not-midnight`), which is the sign of a wrong zone; see [formats.md](formats.md).
+- `--timezone` sets the zone used for due dates and reminders. It defaults to your computer's zone. Use the zone you used To Do in, otherwise due dates can shift by a day. For the Todoist CSV, the report lists the tasks whose due time is not midnight in the chosen zone (`due-time-not-midnight`). Many such entries are the sign of a wrong zone; see [formats.md](formats.md).
 - `--verify-steps` asks Graph for the steps of every task that came without steps, to double-check that it has none. It is slow on a large account and normally not needed. If it finds steps anywhere, the summary line and the archive say how many.
 - While reading, the tool shows progress on one line, and when it is done it prints how many lists and tasks it read, how many read errors there were, and how long it took.
 - Exit codes: 0 on success, 1 for a usage error, 2 when the export fails, 3 when the read was interrupted and a partial archive was saved.

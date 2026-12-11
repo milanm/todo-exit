@@ -36,11 +36,13 @@ The report lists each loss by format, list and task, so you can fix the importan
 
 ### Due dates that can be a day off
 
-To Do stores a due date as midnight in the time zone the task was made in. todo-exit reads that moment in the time zone you chose (`--timezone`, or the browser's zone in the web app) and writes its date. When the chosen zone is the one the task was made in, the due time is midnight and the date is right. When it is another zone, the due time is some other hour and the date can be the day before or after.
+To Do stores a due date as midnight in the time zone the task was made in. todo-exit reads that moment in the time zone you chose (`--timezone`, or the browser's zone in the web app) and writes its date. When the chosen zone is the one the task was made in, the due time is normally midnight and the date is right. In another zone the due time is usually some other hour, and the date can be the day before or after.
 
-For every task that the Todoist CSV or the Todoist transfer writes with such a due time, the report has one `due-time-not-midnight` entry. It gives the due time in the chosen zone, for example `Due time 2026-11-24 23:00 is not midnight in the chosen time zone, so the due date can be a day off in Todoist.` The date itself is written as before.
+For every task that the Todoist CSV or the Todoist transfer writes with a due time other than 00:00, the report has one `due-time-not-midnight` entry. It gives the due time in the chosen zone, for example `Due time 2026-11-24 23:00 is not midnight in the chosen time zone, so the due date can be a day off in Todoist.` The date itself is written as before. In `report.md`, in the transfer report and on the web page these entries come after the entries of the other kinds and have their own limit of 200, so they cannot push reminders or Todoist errors out of the list. In `report.md` a list that has both therefore appears twice under a format, once in each block.
 
-If most tasks with a due date are listed, export again with the zone you used To Do in. If only a few are, they were probably made in another zone, for example while travelling; check those in Todoist. Markdown and `tasks.csv` write the same date but get no entry. The reason for this design is in [ADR 0001](adr/0001-report-due-times-that-are-not-midnight.md).
+If most tasks with a due date are listed, export again with the zone you used To Do in. If only a few are, they were probably made in another zone, for example while travelling; check those in Todoist. Markdown and `tasks.csv` write the same date but get no entry.
+
+The check has two limits. Two zones exactly 24 hours apart, such as Apia and Pago Pago, both read midnight, so a date that is a day off between them is not reported. And a task can be listed although its date is right: when it is read in a zone a few hours ahead, or when the stored time is not midnight in the right zone either, as for "Change smoke alarm batteries" in the bundled sample data, which falls on the day summer time ends. The reason for this design is in [ADR 0001](adr/0001-report-due-times-that-are-not-midnight.md).
 
 No two files of an export get the same name. When two lists would produce the same file name, also when they differ only in upper and lower case, the later one gets ` (2)` added.
 

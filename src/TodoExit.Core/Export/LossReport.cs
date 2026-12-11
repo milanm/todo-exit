@@ -164,8 +164,13 @@ public sealed record LossReport(Inventory Inventory, IReadOnlyList<Loss> Losses,
             }
 
             AppendKindTable(sb, items.GroupBy(l => l.Kind).Select(g => (g.Key, g.Sum(l => l.Count))), format);
-            var perTask = items.Where(l => !l.Aggregated).ToList();
-            AppendItems(sb, perTask.Select(l => (l.List, l.Task is null ? null : $"**{EscapeInline(l.Task)}**: ", l.Message, l.Kind)).ToList());
+            var perTask = items.Where(l => !l.Aggregated)
+                .Select(l => (l.List, l.Task is null ? null : $"**{EscapeInline(l.Task)}**: ", l.Message, l.Kind)).ToList();
+
+            // With a wrong time zone every task has a due-time-not-midnight item. Listed apart, with their own limit,
+            // they cannot push the other kinds past it.
+            AppendItems(sb, perTask.Where(i => i.Kind != LossKinds.DueTimeNotMidnight).ToList());
+            AppendItems(sb, perTask.Where(i => i.Kind == LossKinds.DueTimeNotMidnight).ToList());
         }
 
         return sb.ToString();

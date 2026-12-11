@@ -77,7 +77,7 @@ internal static partial class TodoistMapping
             date = Fmt.Date(due);
         }
 
-        if (task.DueAt is { } dueAt && dueAt.TimeOfDay != TimeSpan.Zero)
+        if (task.DueAt is { } dueAt && (dueAt.Hour != 0 || dueAt.Minute != 0))
         {
             losses.Add(Loss(format, list, task, LossKinds.DueTimeNotMidnight,
                 $"Due time {Fmt.DateTime(dueAt)} is not midnight in the chosen time zone, so the due date can be a day off in Todoist."));
