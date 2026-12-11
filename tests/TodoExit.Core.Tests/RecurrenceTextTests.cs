@@ -1,3 +1,4 @@
+using TodoExit.Core.Export;
 using TodoExit.Core.Model;
 
 namespace TodoExit.Core.Tests;
@@ -17,6 +18,10 @@ public class RecurrenceTextTests
         RangeEndDate = end,
         NumberOfOccurrences = count,
     };
+
+    // The Todoist exporter passes the due date as both the due date and the start of the rule.
+    private static (string Text, string? Caveat) DescribeDueOn(Recurrence recurrence, DateOnly due) =>
+        RecurrenceText.Describe(recurrence, due, due);
 
     [Theory]
     [InlineData(1, "every day")]
@@ -84,6 +89,98 @@ public class RecurrenceTextTests
         Assert.Equal("every 2 weeks", text);
         Assert.NotNull(caveat);
         Assert.Contains("tue, thu", caveat);
+    }
+
+    [Fact]
+    public void Weekly_caveat_when_due_date_is_not_the_listed_day()
+    {
+        // 2026-11-27 is a Friday.
+        Assert.Equal(
+            ("every wed starting 2026-11-27",
+                (string?)"To Do repeats on wed every week, but the task is due on fri; Todoist will move the first occurrence to the next matching day"),
+            DescribeDueOn(R("weekly", days: [DayOfWeek.Wednesday]), new DateOnly(2026, 11, 27)));
+    }
+
+    [Fact]
+    public void Weekly_caveat_names_every_listed_day_when_due_date_is_none_of_them()
+    {
+        // 2026-11-24 is a Tuesday.
+        Assert.Equal(
+            ("every mon, thu starting 2026-11-24",
+                (string?)"To Do repeats on mon, thu every week, but the task is due on tue; Todoist will move the first occurrence to the next matching day"),
+            DescribeDueOn(R("weekly", days: [DayOfWeek.Monday, DayOfWeek.Thursday]), new DateOnly(2026, 11, 24)));
+    }
+
+    [Fact]
+    public void Weekly_every_weekday_caveat_when_due_date_is_in_the_weekend()
+    {
+        var days = new[] { DayOfWeek.Monday, DayOfWeek.Tuesday, DayOfWeek.Wednesday, DayOfWeek.Thursday, DayOfWeek.Friday };
+
+        // 2026-11-28 is a Saturday.
+        Assert.Equal(
+            ("every weekday starting 2026-11-28",
+                (string?)"To Do repeats on mon, tue, wed, thu, fri every week, but the task is due on sat; Todoist will move the first occurrence to the next matching day"),
+            DescribeDueOn(R("weekly", days: days), new DateOnly(2026, 11, 28)));
+    }
+
+    [Fact]
+    public void Weekly_no_caveat_when_due_date_is_the_listed_day()
+    {
+        // 2026-11-25 is a Wednesday.
+        Assert.Equal(("every wed starting 2026-11-25", (string?)null),
+            DescribeDueOn(R("weekly", days: [DayOfWeek.Wednesday]), new DateOnly(2026, 11, 25)));
+    }
+
+    [Fact]
+    public void Weekly_no_caveat_when_due_date_is_one_of_the_listed_days()
+    {
+        // 2026-11-26 is a Thursday.
+        Assert.Equal(("every mon, thu starting 2026-11-26", (string?)null),
+            DescribeDueOn(R("weekly", days: [DayOfWeek.Monday, DayOfWeek.Thursday]), new DateOnly(2026, 11, 26)));
+    }
+
+    [Fact]
+    public void Weekly_without_days_has_no_caveat_whatever_the_due_date()
+    {
+        Assert.Equal(("every week starting 2026-11-27", (string?)null),
+            DescribeDueOn(R("weekly"), new DateOnly(2026, 11, 27)));
+    }
+
+    [Fact]
+    public void Weekly_all_seven_days_has_no_caveat_whatever_the_due_date()
+    {
+        Assert.Equal(("every day starting 2026-11-27", (string?)null),
+            DescribeDueOn(R("weekly", days: Enum.GetValues<DayOfWeek>()), new DateOnly(2026, 11, 27)));
+    }
+
+    [Fact]
+    public void Weekly_no_caveat_when_there_is_no_due_date()
+    {
+        Assert.Equal(("every wed", (string?)null), RecurrenceText.Describe(R("weekly", days: [DayOfWeek.Wednesday])));
+    }
+
+    [Fact]
+    public void Todoist_export_reports_weekly_rule_when_due_date_is_not_the_listed_day()
+    {
+        // 23:00 UTC on 26 November is midnight on Friday 27 November in Belgrade.
+        var archive = TestData.Archive((TestData.List("L"), [
+            TestData.Task("Water plants", """
+                { "dueDateTime": { "dateTime": "2026-11-26T23:00:00.0000000", "timeZone": "UTC" },
+                  "recurrence": { "pattern": { "type": "weekly", "interval": 1, "daysOfWeek": ["wednesday"] }, "range": { "type": "noEnd" } } }
+                """),
+        ]));
+
+        var losses = new List<Loss>();
+        var csv = TodoistCsvExporter.Export(archive, includeCompleted: false, losses)[0].GetText();
+
+        var row = csv.Split("\r\n", StringSplitOptions.RemoveEmptyEntries)[1];
+        Assert.Equal("task,Water plants,,4,1,,,every wed starting 2026-11-27,en,,,None", row);
+
+        var approximated = losses.Where(l => l.Kind == LossKinds.RecurrenceApproximated).Select(l => (l.Task, l.Message));
+        Assert.Equal(
+            [("Water plants",
+                "Recurrence written as \"every wed starting 2026-11-27\": To Do repeats on wed every week, but the task is due on fri; Todoist will move the first occurrence to the next matching day")],
+            approximated);
     }
 
     [Theory]
