@@ -12,7 +12,7 @@ public sealed record LossReport(Inventory Inventory, IReadOnlyList<Loss> Losses,
     /// <summary>What could not be read from Microsoft Graph. Applies to every format, the archive included.</summary>
     public ReadNotes ReadNotes { get; init; } = ReadNotes.Empty;
 
-    /// <summary>Most items any one section of report.md lists; the rest are in report.json.</summary>
+    /// <summary>Most items one block of a report.md section lists; the rest are in report.json. A section has one block, or two when it has due-time-not-midnight items.</summary>
     public const int MaxItemsPerSection = 200;
 
     public const string JsonFileName = "report.json";
