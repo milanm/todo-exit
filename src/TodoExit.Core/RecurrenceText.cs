@@ -147,12 +147,13 @@ public static class RecurrenceText
                 return ("every day", null);
             }
 
-            if (days.Count == 5 && !days.Contains(DayOfWeek.Saturday) && !days.Contains(DayOfWeek.Sunday))
-            {
-                return ("every weekday", null);
-            }
-
-            return ("every " + string.Join(", ", days.Select(Short)), null);
+            var listed = string.Join(", ", days.Select(Short));
+            var mondayToFriday = days.Count == 5 && !days.Contains(DayOfWeek.Saturday) && !days.Contains(DayOfWeek.Sunday);
+            var text = mondayToFriday ? "every weekday" : "every " + listed;
+            var caveat = due is { } dueDate && !days.Contains(dueDate.DayOfWeek)
+                ? $"To Do repeats on {listed} every week, but the task is due on {Short(dueDate.DayOfWeek)}; Todoist will move the first occurrence to the next matching day"
+                : null;
+            return (text, caveat);
         }
 
         if (days.Count <= 1)
