@@ -36,7 +36,7 @@ internal static partial class TodoistMapping
 
     /// <param name="withRecurrence">False writes only the plain due date (completed tasks in the API transfer).</param>
     /// <param name="reminderLoss">Message for a reminder that is not carried, or null when it is carried.</param>
-    /// <remarks>Loss order (recurrence, reminder, start date, attachment) is part of the CSV report output.</remarks>
+    /// <remarks>Loss order (recurrence, due time, reminder, start date, attachment) is part of the CSV report output.</remarks>
     public static TodoistTaskFields Map(
         TaskList list, TodoItem task, string format, ICollection<Loss> losses, bool withRecurrence, Func<DateTime, string?> reminderLoss)
     {
@@ -75,6 +75,12 @@ internal static partial class TodoistMapping
         if (date.Length == 0 && task.DueDate is { } due)
         {
             date = Fmt.Date(due);
+        }
+
+        if (task.DueAt is { } dueAt && dueAt.TimeOfDay != TimeSpan.Zero)
+        {
+            losses.Add(Loss(format, list, task, LossKinds.DueTimeNotMidnight,
+                $"Due time {Fmt.DateTime(dueAt)} is not midnight in the chosen time zone, so the due date can be a day off in Todoist."));
         }
 
         if (task.Reminder is { } reminder && reminderLoss(reminder) is { } reminderMessage)

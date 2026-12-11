@@ -80,7 +80,7 @@ public static partial class ArchiveParser
             Notes = ParseBody(task["body"] as JsonObject),
             IsCompleted = string.Equals(Str(task, "status"), "completed", StringComparison.OrdinalIgnoreCase),
             Importance = ParseImportance(Str(task, "importance")),
-            DueDate = DateOf(ParseDateTimeTimeZone(task["dueDateTime"], zone)),
+            DueAt = ParseDateTimeTimeZone(task["dueDateTime"], zone),
             StartDate = DateOf(ParseDateTimeTimeZone(task["startDateTime"], zone)),
             Reminder = reminderOn ? ParseDateTimeTimeZone(task["reminderDateTime"], zone) : null,
             CompletedAt = ParseDateTimeTimeZone(task["completedDateTime"], zone),
