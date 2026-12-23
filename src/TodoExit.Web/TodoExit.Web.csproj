@@ -11,6 +11,8 @@
     <PackageReference Include="Microsoft.AspNetCore.Components.WebAssembly.DevServer" Version="10.0.15" PrivateAssets="all" />
     <PackageReference Include="Microsoft.Authentication.WebAssembly.Msal" Version="10.0.15" />
     <PackageReference Include="Microsoft.Extensions.Http" Version="10.0.15" />
+    <!-- Security pin for GHSA-rqwp-67g9-2w53; remove when the packages above move to 10.0.16 or later. -->
+    <PackageReference Include="Microsoft.Extensions.Validation" Version="10.0.16" />
   </ItemGroup>
 
   <ItemGroup>
